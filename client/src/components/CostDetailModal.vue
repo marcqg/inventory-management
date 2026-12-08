@@ -165,7 +165,7 @@ const close = () => {
 }
 
 .modal-container {
-  background: white;
+  background: var(--c-surface, white);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
   max-width: 600px;
@@ -181,20 +181,20 @@ const close = () => {
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--c-border, #e2e8f0);
 }
 
 .modal-title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--c-text, #0f172a);
   letter-spacing: -0.025em;
 }
 
 .close-button {
   background: none;
   border: none;
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
   cursor: pointer;
   padding: 0.5rem;
   display: flex;
@@ -205,8 +205,8 @@ const close = () => {
 }
 
 .close-button:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--c-subtle, #f1f5f9);
+  color: var(--c-text, #0f172a);
 }
 
 .modal-body {
@@ -257,23 +257,23 @@ const close = () => {
 }
 
 .cost-item.procurement {
-  border-color: #93c5fd;
-  background: #eff6ff;
+  border-color: var(--c-blue-border-2, #93c5fd);
+  background: var(--c-blue-tint, #eff6ff);
 }
 
 .cost-item.operational {
-  border-color: #c4b5fd;
-  background: #f5f3ff;
+  border-color: var(--c-violet-border, #c4b5fd);
+  background: var(--c-violet-tint, #f5f3ff);
 }
 
 .cost-item.labor {
-  border-color: #86efac;
-  background: #f0fdf4;
+  border-color: var(--c-green-border-2, #86efac);
+  background: var(--c-green-tint-2, #f0fdf4);
 }
 
 .cost-item.overhead {
-  border-color: #fcd34d;
-  background: #fffbeb;
+  border-color: var(--c-amber-border, #fcd34d);
+  background: var(--c-amber-tint, #fffbeb);
 }
 
 .cost-header {
@@ -319,7 +319,7 @@ const close = () => {
 
 .cost-name {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--c-text, #0f172a);
   font-size: 1rem;
   margin-bottom: 0.25rem;
 }
@@ -327,38 +327,38 @@ const close = () => {
 .cost-amount {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--c-text, #0f172a);
 }
 
 .cost-percentage {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
   font-weight: 500;
 }
 
 .modal-footer {
   padding: 1.5rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--c-border, #e2e8f0);
   display: flex;
   justify-content: flex-end;
 }
 
 .btn-secondary {
   padding: 0.625rem 1.25rem;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background: var(--c-subtle, #f1f5f9);
+  border: 1px solid var(--c-border, #e2e8f0);
   border-radius: 8px;
   font-weight: 500;
   font-size: 0.875rem;
-  color: #334155;
+  color: var(--c-text-body, #334155);
   cursor: pointer;
   transition: all 0.15s ease;
   font-family: inherit;
 }
 
 .btn-secondary:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+  background: var(--c-border, #e2e8f0);
+  border-color: var(--c-border-strong, #cbd5e1);
 }
 
 /* Modal transition animations */
