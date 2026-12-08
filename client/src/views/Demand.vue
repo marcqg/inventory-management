@@ -232,8 +232,8 @@ export default {
 }
 
 .trend-card {
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--c-surface, white);
+  border: 1px solid var(--c-border, #e2e8f0);
   border-radius: 10px;
   padding: 1.5rem;
   transition: all 0.2s ease;
@@ -261,7 +261,7 @@ export default {
   gap: 1rem;
   margin-bottom: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--c-subtle, #f1f5f9);
 }
 
 .trend-icon {
@@ -277,24 +277,24 @@ export default {
 }
 
 .increasing-card .trend-icon {
-  background: #d1fae5;
-  color: #059669;
+  background: var(--c-green-bg, #d1fae5);
+  color: var(--c-green-strong-text, #059669);
 }
 
 .stable-card .trend-icon {
-  background: #dbeafe;
-  color: #2563eb;
+  background: var(--c-blue-bg, #dbeafe);
+  color: var(--c-accent-text, #2563eb);
 }
 
 .decreasing-card .trend-icon {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--c-red-tint-2, #fee2e2);
+  color: var(--c-red-strong-text, #dc2626);
 }
 
 .trend-label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -302,7 +302,7 @@ export default {
 .trend-count {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--c-text, #0f172a);
   margin-top: 0.25rem;
 }
 
@@ -317,18 +317,18 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 0.5rem 0.75rem;
-  background: #f8fafc;
+  background: var(--c-page, #f8fafc);
   border-radius: 6px;
   transition: background 0.2s;
 }
 
 .trend-item:hover {
-  background: #f1f5f9;
+  background: var(--c-subtle, #f1f5f9);
 }
 
 .item-name {
   font-size: 0.875rem;
-  color: #0f172a;
+  color: var(--c-text, #0f172a);
   font-weight: 500;
   flex: 1;
   overflow: hidden;
@@ -344,7 +344,7 @@ export default {
 }
 
 .increasing-card .item-change {
-  color: #059669;
+  color: var(--c-green-strong-text, #059669);
 }
 
 .stable-card .item-change {
@@ -352,16 +352,16 @@ export default {
 }
 
 .decreasing-card .item-change {
-  color: #dc2626;
+  color: var(--c-red-strong-text, #dc2626);
 }
 
 .item-change.neutral {
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
 }
 
 .more-items {
   font-size: 0.813rem;
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
   font-style: italic;
   text-align: center;
   padding: 0.5rem;

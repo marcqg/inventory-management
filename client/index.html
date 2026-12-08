@@ -4,6 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Factory Inventory Management System</title>
+  <script>
+    // Apply the saved/OS theme before first paint to avoid a flash of the
+    // wrong theme. Must match the logic in src/composables/useTheme.js.
+    (function () {
+      var theme = 'light';
+      try {
+        var saved = localStorage.getItem('app-theme');
+        if (saved === 'light' || saved === 'dark') theme = saved;
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
 </head>
 <body>
   <div id="app"></div>

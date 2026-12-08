@@ -322,7 +322,7 @@ export default {
 }
 
 .card {
-  background: white;
+  background: var(--c-surface, white);
   border-radius: 12px;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
@@ -336,7 +336,7 @@ export default {
 .card-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--c-text, #0f172a);
   margin: 0;
 }
 
@@ -346,21 +346,21 @@ export default {
 }
 
 .reports-table th {
-  background: #f8fafc;
+  background: var(--c-page, #f8fafc);
   padding: 0.75rem;
   text-align: left;
   font-weight: 600;
-  color: #64748b;
-  border-bottom: 2px solid #e2e8f0;
+  color: var(--c-text-muted, #64748b);
+  border-bottom: 2px solid var(--c-border, #e2e8f0);
 }
 
 .reports-table td {
   padding: 0.75rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--c-border, #e2e8f0);
 }
 
 .reports-table tr:hover {
-  background: #f8fafc;
+  background: var(--c-page, #f8fafc);
 }
 
 .chart-container {
@@ -406,7 +406,7 @@ export default {
 .bar-label {
   margin-top: 0.5rem;
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
   text-align: center;
   transform: rotate(-45deg);
   white-space: nowrap;
@@ -421,7 +421,7 @@ export default {
 }
 
 .stat-card {
-  background: white;
+  background: var(--c-surface, white);
   border-radius: 12px;
   padding: 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -430,14 +430,14 @@ export default {
 
 .stat-label {
   font-size: 0.875rem;
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
   margin-bottom: 0.5rem;
 }
 
 .stat-value {
   font-size: 1.875rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--c-text, #0f172a);
 }
 
 .badge {
@@ -448,18 +448,18 @@ export default {
 }
 
 .badge.success {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--c-green-tint-3, #dcfce7);
+  color: var(--c-green-text-2, #166534);
 }
 
 .badge.warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--c-amber-bg, #fef3c7);
+  color: var(--c-orange-text, #92400e);
 }
 
 .badge.danger {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--c-red-tint-2, #fee2e2);
+  color: var(--c-red-text, #991b1b);
 }
 
 .positive-change {
@@ -468,19 +468,19 @@ export default {
 }
 
 .negative-change {
-  color: #dc2626;
+  color: var(--c-red-strong-text, #dc2626);
   font-weight: 600;
 }
 
 .loading {
   text-align: center;
   padding: 3rem;
-  color: #64748b;
+  color: var(--c-text-muted, #64748b);
 }
 
 .error {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--c-red-tint-2, #fee2e2);
+  color: var(--c-red-text, #991b1b);
   padding: 1rem;
   border-radius: 8px;
   margin: 1rem 0;
