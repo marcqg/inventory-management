@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,6 +113,15 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submitted: {
+      title: '送信済み注文',
+      empty: '送信済みの補充注文はまだありません',
+      loadFailed: '送信済み注文の読み込みに失敗しました',
+      leadTime: 'リードタイム',
+      days: '{count}日',
+      submittedAt: '送信日',
+      totalCost: '合計コスト'
+    },
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -127,6 +137,49 @@ export default {
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算の範囲内で、予測される不足分の発注を計画します',
+    budgetLabel: '補充予算',
+    budgetHint: 'スライダーを動かすと推奨が再計算されます。在庫充足率の低い品目から優先的に予算が割り当てられます。',
+    tableTitle: '推奨補充リスト',
+    empty: '予測データがありません',
+    days: '{count}日',
+    stats: {
+      budget: '予算',
+      selectedTotal: '選択合計',
+      remaining: '残額',
+      longestLeadTime: '最長リードタイム'
+    },
+    table: {
+      include: '注文に含める',
+      item: 'SKU / 品目',
+      trend: 'トレンド',
+      onHand: '現在庫',
+      forecast: '予測需要',
+      shortage: '不足数',
+      quantity: '発注数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム'
+    },
+    placeOrder: '発注する',
+    submitting: '送信中...',
+    reasons: {
+      nothingSelected: '発注するには品目を1つ以上選択してください',
+      invalidQuantity: '数量は1以上の整数で入力してください',
+      overBudget: '選択合計が予算を{amount}超過しています'
+    },
+    success: {
+      title: '注文 {orderNumber} を送信しました',
+      details: 'リードタイム: {leadTime}日。配達予定日: {date}。',
+      viewOrders: '注文ページで確認'
+    },
+    submitFailed: '注文の送信に失敗しました',
+    loadFailed: '需要予測の読み込みに失敗しました'
   },
 
   // Finance/Spending

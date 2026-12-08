@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,15 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submitted: {
+      title: 'Submitted Orders',
+      empty: 'No restocking orders have been submitted yet',
+      loadFailed: 'Failed to load submitted orders',
+      leadTime: 'Lead Time',
+      days: '{count} days',
+      submittedAt: 'Submitted',
+      totalCost: 'Total Cost'
+    },
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -127,6 +137,49 @@ export default {
       expectedDelivery: 'Expected Delivery',
       actualDelivery: 'Actual Delivery'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan purchase orders for forecasted shortages within a budget',
+    budgetLabel: 'Restocking Budget',
+    budgetHint: 'Moving the slider re-runs the recommendation: items with the lowest stock coverage are funded first.',
+    tableTitle: 'Recommended Restocking',
+    empty: 'No forecast data available',
+    days: '{count} days',
+    stats: {
+      budget: 'Budget',
+      selectedTotal: 'Selected Total',
+      remaining: 'Remaining',
+      longestLeadTime: 'Longest Lead Time'
+    },
+    table: {
+      include: 'Include in order',
+      item: 'SKU / Item',
+      trend: 'Trend',
+      onHand: 'On Hand',
+      forecast: 'Forecast',
+      shortage: 'Shortage',
+      quantity: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time'
+    },
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    reasons: {
+      nothingSelected: 'Select at least one item to place an order',
+      invalidQuantity: 'Quantities must be whole numbers of at least 1',
+      overBudget: 'Selected total exceeds the budget by {amount}'
+    },
+    success: {
+      title: 'Order {orderNumber} submitted',
+      details: 'Lead time: {leadTime} days. Expected delivery: {date}.',
+      viewOrders: 'View in Orders'
+    },
+    submitFailed: 'Failed to submit the order',
+    loadFailed: 'Failed to load demand forecasts'
   },
 
   // Finance/Spending
