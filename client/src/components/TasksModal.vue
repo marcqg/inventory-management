@@ -13,6 +13,11 @@
           </div>
 
           <div class="modal-body">
+            <div v-if="error" class="task-error" role="alert">
+              <span>{{ error }}</span>
+              <button type="button" class="task-error-dismiss" :aria-label="t('tasks.dismissError')" @click="$emit('dismiss-error')">×</button>
+            </div>
+
             <!-- Add Task Form -->
             <div class="task-form">
               <div class="form-row">
@@ -85,7 +90,7 @@
                     />
                     <span class="task-title" @click="$emit('toggle-task', task.id)">{{ task.title }}</span>
                   </div>
-                  <button @click="$emit('delete-task', task.id)" class="task-delete-btn" title="Delete task">
+                  <button @click="$emit('delete-task', task.id)" class="task-delete-btn" :title="t('tasks.deleteTask')" :aria-label="t('tasks.deleteTask')">
                     ×
                   </button>
                 </div>
@@ -132,9 +137,13 @@ export default {
     tasks: {
       type: Array,
       default: () => []
+    },
+    error: {
+      type: String,
+      default: null
     }
   },
-  emits: ['close', 'add-task', 'delete-task', 'toggle-task'],
+  emits: ['close', 'add-task', 'delete-task', 'toggle-task', 'dismiss-error'],
   setup(props, { emit }) {
     const { t, currentLocale } = useI18n()
     const newTask = ref({
@@ -154,16 +163,19 @@ export default {
 
     const handleAddTask = () => {
       if (newTask.value.title.trim() && newTask.value.dueDate) {
+        // The parent calls the second argument only if the API call succeeded,
+        // so a failed add keeps the typed values for retry.
         emit('add-task', {
           title: newTask.value.title.trim(),
           priority: newTask.value.priority,
           dueDate: newTask.value.dueDate
+        }, () => {
+          newTask.value = {
+            title: '',
+            priority: 'medium',
+            dueDate: ''
+          }
         })
-        newTask.value = {
-          title: '',
-          priority: 'medium',
-          dueDate: ''
-        }
       }
     }
 
@@ -333,6 +345,32 @@ export default {
 
 .btn-secondary:hover {
   background: #e2e8f0;
+}
+
+/* Task error banner */
+.task-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #991b1b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.task-error-dismiss {
+  background: none;
+  border: none;
+  color: #991b1b;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
 }
 
 /* Task Form */

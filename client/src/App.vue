@@ -49,7 +49,9 @@
     <TasksModal
       :is-open="showTasks"
       :tasks="tasks"
-      @close="showTasks = false"
+      :error="taskError"
+      @close="closeTasks"
+      @dismiss-error="taskError = null"
       @add-task="addTask"
       @delete-task="deleteTask"
       @toggle-task="toggleTask"
@@ -83,6 +85,13 @@ export default {
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
+    // Localized message for failed add/delete/toggle (null = none). Not set by loadTasks.
+    const taskError = ref(null)
+
+    const closeTasks = () => {
+      showTasks.value = false
+      taskError.value = null
+    }
 
     // Merge mock tasks from currentUser with API tasks
     const tasks = computed(() => {
@@ -97,17 +106,23 @@ export default {
       }
     }
 
-    const addTask = async (taskData) => {
+    // onSuccess is invoked only when the API call succeeds, so the modal can
+    // reset its form then (on failure the typed values are kept for retry).
+    const addTask = async (taskData, onSuccess) => {
+      taskError.value = null
       try {
         const newTask = await api.createTask(taskData)
         // Add new task to the beginning of the array
         apiTasks.value.unshift(newTask)
+        if (typeof onSuccess === 'function') onSuccess()
       } catch (err) {
         console.error('Failed to add task:', err)
+        taskError.value = t('tasks.addFailed')
       }
     }
 
     const deleteTask = async (taskId) => {
+      taskError.value = null
       try {
         // Check if it's a mock task (from currentUser)
         const isMockTask = currentUser.value.tasks.some(t => t.id === taskId)
@@ -125,10 +140,12 @@ export default {
         }
       } catch (err) {
         console.error('Failed to delete task:', err)
+        taskError.value = t('tasks.deleteFailed')
       }
     }
 
     const toggleTask = async (taskId) => {
+      taskError.value = null
       try {
         // Check if it's a mock task (from currentUser)
         const mockTask = currentUser.value.tasks.find(t => t.id === taskId)
@@ -146,6 +163,7 @@ export default {
         }
       } catch (err) {
         console.error('Failed to toggle task:', err)
+        taskError.value = t('tasks.toggleFailed')
       }
     }
 
@@ -156,6 +174,8 @@ export default {
       showProfileDetails,
       showTasks,
       tasks,
+      taskError,
+      closeTasks,
       addTask,
       deleteTask,
       toggleTask

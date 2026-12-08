@@ -89,6 +89,7 @@ import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 import InventoryDetailModal from '../components/InventoryDetailModal.vue'
+import { useLatestRequest } from '../composables/useLatestRequest'
 
 export default {
   name: 'Inventory',
@@ -149,19 +150,27 @@ export default {
       })
     })
 
+    // Only the latest load may write refs/loading/error, so a slow earlier response can't overwrite a newer one
+    const { begin, isCurrent } = useLatestRequest()
+
     const loadInventory = async () => {
+      const requestId = begin()
       try {
         loading.value = true
         const filters = getCurrentFilters()
         // Inventory doesn't support month/status filters, only warehouse and category
-        items.value = await api.getInventory({
+        const result = await api.getInventory({
           warehouse: filters.warehouse,
           category: filters.category
         })
+        if (!isCurrent(requestId)) return // superseded by a newer load
+        items.value = result
       } catch (err) {
+        if (!isCurrent(requestId)) return
         error.value = 'Failed to load inventory: ' + err.message
       } finally {
-        loading.value = false
+        // finally runs even after the early return above, so re-check
+        if (isCurrent(requestId)) loading.value = false
       }
     }
 

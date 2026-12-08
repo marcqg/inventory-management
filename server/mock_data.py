@@ -39,5 +39,9 @@ purchase_orders = load_json_file('purchase_orders.json')
 # totals and reports (which read `orders`) are unaffected. Not persisted across restarts.
 submitted_orders = []
 
+# Tasks created through the API at runtime. The client also keeps its own mock tasks on
+# the current user, so only API-created tasks live here. Not persisted across restarts.
+tasks = []
+
 # All data is now loaded from JSON files in the data/ directory
 # This allows for easier maintenance and updates of the sample data

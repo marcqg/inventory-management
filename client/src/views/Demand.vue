@@ -112,6 +112,7 @@
 
 <script>
 import { ref, onMounted, watch, computed } from 'vue'
+import { useLatestRequest } from '../composables/useLatestRequest'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
@@ -139,7 +140,11 @@ export default {
       return allForecasts.value.filter(f => validSkus.has(f.item_sku))
     })
 
+    // Only the latest load may write refs/loading/error, so a slow earlier response can't overwrite a newer one
+    const { begin, isCurrent } = useLatestRequest()
+
     const loadForecasts = async () => {
+      const requestId = begin()
       try {
         loading.value = true
         const filters = getCurrentFilters()
@@ -152,12 +157,15 @@ export default {
           })
         ])
 
+        if (!isCurrent(requestId)) return // superseded by a newer load
         allForecasts.value = forecastsData
         inventoryItems.value = inventoryData
       } catch (err) {
+        if (!isCurrent(requestId)) return
         error.value = 'Failed to load demand forecasts: ' + err.message
       } finally {
-        loading.value = false
+        // finally runs even after the early return above, so re-check
+        if (isCurrent(requestId)) loading.value = false
       }
     }
 

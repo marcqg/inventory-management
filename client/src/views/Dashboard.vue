@@ -301,15 +301,18 @@ import { ref, onMounted, computed, watch } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { useLatestRequest } from '../composables/useLatestRequest'
 import { formatCurrency } from '../utils/currency'
 import ProductDetailModal from '../components/ProductDetailModal.vue'
 import BacklogDetailModal from '../components/BacklogDetailModal.vue'
+import PurchaseOrderModal from '../components/PurchaseOrderModal.vue'
 
 export default {
   name: 'Dashboard',
   components: {
     ProductDetailModal,
     BacklogDetailModal,
+    PurchaseOrderModal,
   },
   setup() {
     const { t, currentCurrency, translateProductName, translateWarehouse } = useI18n()
@@ -558,7 +561,11 @@ export default {
       return allBacklogItems.value.filter(b => validSkus.has(b.item_sku))
     })
 
+    // Only the latest load may write refs/loading/error, so a slow earlier response can't overwrite a newer one
+    const { begin, isCurrent } = useLatestRequest()
+
     const loadData = async () => {
+      const requestId = begin()
       try {
         loading.value = true
         const filters = getCurrentFilters()
@@ -570,14 +577,17 @@ export default {
           api.getBacklog()
         ])
 
+        if (!isCurrent(requestId)) return // superseded by a newer load
         summary.value = summaryData
         allOrders.value = ordersData
         inventoryItems.value = inventoryData
         allBacklogItems.value = backlogData
       } catch (err) {
+        if (!isCurrent(requestId)) return
         error.value = 'Failed to load dashboard data: ' + err.message
       } finally {
-        loading.value = false
+        // finally runs even after the early return above, so re-check
+        if (isCurrent(requestId)) loading.value = false
       }
     }
 

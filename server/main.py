@@ -1,11 +1,26 @@
-from fastapi import FastAPI, HTTPException
+import itertools
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from datetime import date, datetime, timedelta
-from pydantic import BaseModel, Field
-from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, submitted_orders
+from pydantic import BaseModel, Field, field_validator
+from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders, submitted_orders, tasks
 
 app = FastAPI(title="Factory Inventory Management System")
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request, exc: RequestValidationError):
+    """Return 422 details without echoing the submitted values.
+
+    FastAPI's default body includes each error's `input`; for a non-finite float such as
+    Infinity that value cannot be serialized to JSON, so the 422 itself would crash with a
+    500. Dropping `input` (and `ctx`) fixes that and also stops request data being echoed
+    back to the caller.
+    """
+    errors = [{"type": e["type"], "loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 # Quarter mapping for date filtering
 QUARTER_MAP = {
@@ -104,6 +119,8 @@ class BacklogItem(BaseModel):
     days_delayed: int
     priority: str
     has_purchase_order: Optional[bool] = False
+    # The Dashboard decides between "Create PO" and "View PO" using this field
+    purchase_order_id: Optional[str] = None
 
 class PurchaseOrder(BaseModel):
     id: str
@@ -117,20 +134,25 @@ class PurchaseOrder(BaseModel):
     notes: Optional[str] = None
 
 class CreatePurchaseOrderRequest(BaseModel):
-    backlog_item_id: str
-    supplier_name: str
-    quantity: int
-    unit_cost: float
-    expected_delivery_date: str
-    notes: Optional[str] = None
+    backlog_item_id: str = Field(max_length=50)
+    supplier_name: str = Field(min_length=1, max_length=200)
+    # Range checks (quantity > 0, unit_cost >= 0) stay in the endpoint so they return 400;
+    # allow_inf_nan=False rejects Infinity/NaN, which Python's JSON parser accepts and which
+    # would otherwise be stored and later serialized as null.
+    quantity: int = Field(le=1_000_000)
+    unit_cost: float = Field(allow_inf_nan=False, le=1_000_000_000)
+    expected_delivery_date: date
+    notes: Optional[str] = Field(default=None, max_length=2000)
 
 class RestockOrderLine(BaseModel):
-    item_sku: str
-    quantity: int = Field(gt=0)
+    item_sku: str = Field(max_length=50)
+    quantity: int = Field(gt=0, le=1_000_000)
 
 class CreateRestockOrderRequest(BaseModel):
-    budget: float = Field(ge=0)
-    items: List[RestockOrderLine]
+    # allow_inf_nan=False: an infinite budget would pass every "total <= budget" check
+    budget: float = Field(ge=0, allow_inf_nan=False)
+    # Cap the line count so one request can't grow memory without bound
+    items: List[RestockOrderLine] = Field(max_length=500)
 
 class SubmittedOrderItem(BaseModel):
     item_sku: str
@@ -205,8 +227,9 @@ def get_backlog():
     for item in backlog_items:
         item_dict = dict(item)
         # Check if this backlog item has a purchase order
-        has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
-        item_dict["has_purchase_order"] = has_po
+        po = next((p for p in purchase_orders if p["backlog_item_id"] == item["id"]), None)
+        item_dict["has_purchase_order"] = po is not None
+        item_dict["purchase_order_id"] = po["id"] if po else None
         result.append(item_dict)
     return result
 
@@ -388,6 +411,100 @@ def get_submitted_orders():
     """Get submitted restocking orders, newest first"""
     return list(reversed(submitted_orders))
 
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: str
+    # camelCase on purpose: it matches the task shape the client already uses for its mock tasks
+    dueDate: str
+    status: str = "pending"
+
+_task_ids = itertools.count(1)
+
+class CreateTaskRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    priority: str = "medium"
+    dueDate: date
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def strip_title(cls, value):
+        # Strip BEFORE the min_length check so a whitespace-only title is rejected
+        # instead of being stored as an empty string.
+        return value.strip() if isinstance(value, str) else value
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get tasks created through the API (newest first)"""
+    return list(reversed(tasks))
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a task"""
+    if request.priority not in ("high", "medium", "low"):
+        raise HTTPException(status_code=400, detail="priority must be one of: high, medium, low")
+    # String ids ("api-N") cannot collide with the client's integer mock-task ids, which
+    # the client uses to decide whether a task is local or API-backed. A monotonic counter
+    # (not max+1) so an id is never reused after the newest task is deleted.
+    task = {
+        "id": f"api-{next(_task_ids)}",
+        "title": request.title,
+        "priority": request.priority,
+        "dueDate": request.dueDate.isoformat(),
+        "status": "pending",
+    }
+    tasks.append(task)
+    return task
+
+def _find_task(task_id: str) -> dict:
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed"""
+    task = _find_task(task_id)
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete a task"""
+    task = _find_task(task_id)
+    tasks.remove(task)
+    return {"message": f"Task {task_id} deleted"}
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a purchase order for a backlog item (one PO per backlog item)"""
+    if not any(b["id"] == request.backlog_item_id for b in backlog_items):
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
+        raise HTTPException(status_code=400, detail=f"Backlog item {request.backlog_item_id} already has a purchase order")
+    if request.quantity <= 0 or request.unit_cost < 0:
+        raise HTTPException(status_code=400, detail="quantity must be positive and unit_cost non-negative")
+    po = {
+        "id": f"PO-{len(purchase_orders) + 1:04d}",
+        # mode="json" turns the validated date back into an ISO string, which is what
+        # the PurchaseOrder response model and the stored JSON data use
+        **request.model_dump(mode="json"),
+        "status": "Pending",
+        "created_date": date.today().isoformat(),
+    }
+    purchase_orders.append(po)
+    return po
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get the purchase order attached to a backlog item"""
+    po = next((p for p in purchase_orders if p["backlog_item_id"] == backlog_item_id), None)
+    if not po:
+        raise HTTPException(status_code=404, detail=f"No purchase order for backlog item {backlog_item_id}")
+    return po
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8001)
+    # Loopback only: the API has no authentication, so keep its write endpoints off the LAN
+    uvicorn.run(app, host="127.0.0.1", port=8001)

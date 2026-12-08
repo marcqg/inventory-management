@@ -132,6 +132,7 @@ import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
 import { formatCurrency } from '../utils/currency'
+import { useLatestRequest } from '../composables/useLatestRequest'
 
 export default {
   name: 'Orders',
@@ -172,11 +173,16 @@ export default {
       getCurrentFilters
     } = useFilters()
 
+    // Only the latest load may write refs/loading/error, so a slow earlier response can't overwrite a newer one
+    const { begin, isCurrent } = useLatestRequest()
+
     const loadOrders = async () => {
+      const requestId = begin()
       try {
         loading.value = true
         const filters = getCurrentFilters()
         const fetchedOrders = await api.getOrders(filters)
+        if (!isCurrent(requestId)) return // superseded by a newer load
 
         // Sort orders by order_date (earliest first)
         orders.value = fetchedOrders.sort((a, b) => {
@@ -185,9 +191,11 @@ export default {
           return dateA - dateB
         })
       } catch (err) {
+        if (!isCurrent(requestId)) return
         error.value = 'Failed to load orders: ' + err.message
       } finally {
-        loading.value = false
+        // finally runs even after the early return above, so re-check
+        if (isCurrent(requestId)) loading.value = false
       }
     }
 

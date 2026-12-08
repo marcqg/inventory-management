@@ -185,3 +185,22 @@ class TestRestockingEndpoints:
         """Test that a malformed body fails validation."""
         response = client.post("/api/restocking/orders", json={"items": []})
         assert response.status_code == 422
+
+
+class TestRestockingInputLimits:
+    """Input hardening on POST /api/restocking/orders."""
+
+    def test_infinite_budget_rejected(self, client):
+        """Test that an Infinity budget (valid for Python's JSON parser) is rejected."""
+        sku = client.get("/api/demand").json()[0]["item_sku"]
+        body = '{"budget": Infinity, "items": [{"item_sku": "%s", "quantity": 1}]}' % sku
+        response = client.post("/api/restocking/orders", content=body, headers={"content-type": "application/json"})
+        assert response.status_code == 422
+        assert client.get("/api/restocking/orders").json() == []
+
+    def test_too_many_lines_rejected(self, client):
+        """Test that the number of order lines is capped."""
+        sku = client.get("/api/demand").json()[0]["item_sku"]
+        items = [{"item_sku": sku, "quantity": 1}] * 501
+        response = client.post("/api/restocking/orders", json={"budget": 1000, "items": items})
+        assert response.status_code == 422
